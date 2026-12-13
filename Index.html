@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#162A35">
+<title>NX Careers</title>
+
+<script>
+/* =====================================================================
+   PASTE YOUR SUPABASE DETAILS HERE (keep the quote marks)
+   Supabase > Project Settings > API Keys
+   Use the "Publishable key" (sb_publishable_...) or the old "anon" key.
+   NEVER paste a secret or service_role key in this file.
+   ===================================================================== */
+const SUPABASE_URL      = "https://rqqntjgqmhrlgymamugy.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_AgNVd4ceBVkJRXH9BQ3sTw_C8WHqexO";
+
+/* The email people can write to about their data (shown in the Privacy Notice) */
+const PRIVACY_CONTACT   = "ADD_YOUR_EMAIL_HERE";
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+  :root{--bg:#162A35;--card:#1E3643;--line:#2D4958;--paper:#FAF9F5;--paper2:#E6E3DA;--ink:#162A35;--text:#F5F7F8;--mute:#A9BDC8}
+  html,body{margin:0;background:var(--bg);color:var(--text);color-scheme:dark;
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  #app{max-width:32rem;margin:0 auto;min-height:100vh;min-height:100dvh}
+  .screen{animation:in .25s ease both;padding:1.25rem 1rem 2rem}
+  .screen.with-nav{padding-bottom:6.5rem}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.screen,.sheet{animation:none!important}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border-radius:.8rem;padding:.7rem 1rem;
+    font-weight:700;font-size:.9rem;border:1px solid transparent;cursor:pointer;min-height:2.75rem}
+  .btn-paper{background:var(--paper);color:var(--ink);box-shadow:0 2px 0 rgba(0,0,0,.3),0 6px 14px rgba(0,0,0,.18)}
+  .btn-paper:active{background:var(--paper2)}
+  .btn-ghost{background:transparent;color:var(--text);border-color:#55707F}
+  .btn:disabled{background:var(--line);color:var(--mute);border-color:var(--line);cursor:not-allowed}
+  .btn:focus-visible,.chip:focus-visible,.navb:focus-visible,.link:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+  .link{background:none;border:0;color:var(--paper);font-weight:600;cursor:pointer;padding:.25rem;font-size:.875rem}
+  .field{display:block;margin-bottom:.85rem}
+  .field>span{display:block;font-size:.8rem;color:var(--mute);margin-bottom:.3rem}
+  .input{width:100%;background:var(--line);border:1px solid #3C5A6A;border-radius:.8rem;color:var(--text);padding:.75rem .85rem;font-size:1rem;font-family:inherit}
+  .input:focus{outline:2px solid var(--paper);border-color:transparent}
+  .input:disabled{opacity:.6}
+  .chip{background:var(--card);border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:.45rem .85rem;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap}
+  .chip.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+  .tag{display:inline-block;border-radius:999px;padding:.15rem .6rem;font-size:.7rem;font-weight:700;background:rgba(250,249,245,.14);color:var(--paper)}
+  .s-Pending,.s-Not{background:rgba(250,204,21,.15);color:#fde047}
+  .s-Shortlisted,.s-Open,.s-Approved{background:rgba(74,222,128,.18);color:#86efac}
+  .s-Interview{background:rgba(96,165,250,.18);color:#93c5fd}
+  .s-Declined,.s-Closed,.s-Rejected{background:rgba(248,113,113,.16);color:#fca5a5}
+  .nav{position:fixed;bottom:0;left:0;right:0;max-width:32rem;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);
+    background:var(--card);border-top:1px solid var(--line);padding:.35rem .25rem calc(.35rem + env(safe-area-inset-bottom));z-index:20}
+  .navb{background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:.2rem;font-size:.68rem;font-weight:600;padding:.35rem 0;border-radius:.7rem;cursor:pointer}
+  .navb.on{color:var(--paper)}
+  .logo{display:inline-grid;place-items:center;background:var(--paper);color:var(--ink);font-weight:900;border-radius:1rem;letter-spacing:-.04em}
+  .err{background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.4);color:#fecaca;border-radius:.8rem;padding:.7rem .85rem;font-size:.85rem;margin-bottom:.85rem}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--card);border-radius:1.25rem 1.25rem 0 0;width:100%;max-width:32rem;max-height:85dvh;overflow:auto;padding:1.25rem 1rem 1.5rem;animation:in .2s ease both}
+  #toast{position:fixed;left:1rem;right:1rem;bottom:5.5rem;max-width:30rem;margin:0 auto;z-index:50;border-radius:.8rem;padding:.8rem 1rem;font-size:.875rem;font-weight:600;background:var(--paper);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  #toast.bad{background:#fca5a5}
+  .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .wrap{overflow-wrap:anywhere}
+  .pw{position:relative}.pw .input{padding-right:3.2rem}
+  .pw button{position:absolute;right:.25rem;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mute);padding:.55rem;cursor:pointer;display:flex}
+  .kiwi{background:#8EE53F;color:var(--ink);border-color:#8EE53F}
+  .board{background:rgba(142,229,63,.16);border:1px solid rgba(142,229,63,.65);border-radius:1rem;padding:1rem;margin-bottom:1rem}
+  .picktop{position:sticky;top:-1.25rem;background:var(--card);padding:1.25rem 0 .6rem;margin-top:-1.25rem}
+  .pick{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);padding:.8rem .25rem;font-size:1rem;cursor:pointer}
+  .warn{background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.45);color:#fde68a;border-radius:.8rem;padding:.7rem .85rem;font-size:.85rem;margin-bottom:.85rem}
+  .check{display:flex;gap:.6rem;align-items:flex-start;font-size:.85rem;margin-bottom:.85rem}
+  .check input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--paper)}
+  .clogo{width:2.75rem;height:2.75rem;border-radius:.7rem;background:var(--paper);color:var(--ink);object-fit:contain;display:grid;place-items:center;flex:none}
+  /* opening animation */
+  #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;animation:splashOut .5s ease 3s forwards}
+  #splash svg{width:min(70vw,17rem)}
+  #splash path{fill:#fff;fill-opacity:0;stroke:#fff;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s ease .15s forwards,fillIn .5s ease 1.4s forwards}
+  .slogan{color:#fff;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:600;text-align:center}
+  .slogan::after{content:"";display:block;width:8rem;height:2px;background:#fff;margin:.7rem auto 0}
+  #splash .slogan{opacity:0;animation:rise .6s ease 1.7s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fillIn{to{fill-opacity:1}}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes splashOut{to{opacity:0;visibility:hidden}}
+  @media (prefers-reduced-motion:reduce){#splash{animation-delay:1s}#splash path{animation:none;fill-opacity:1;stroke-dashoffset:0}#splash .slogan{animation:none;opacity:1}}
+</style>
+</head>
+<body>
+<div id="splash" onclick="this.remove()"><svg viewBox="425 260 610 342" role="img" aria-label="NX logo" ><path pathLength="1" d="M437 270 689 477V270H706V513L437 292Z"/><path pathLength="1" d="M438 336 717 567 858 435 1020 590H996L858 459 717 590 455 372V590H438Z"/><path pathLength="1" d="M724 270H749L858 389 966 270H991L858 418Z"/></svg><div class="slogan">Dream it, Find it, Achieve it</div></div>
+<main id="app"><div class="screen">Loading NX Careers…</div></main>
+<div id="sheet"></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+
+/* ---------------- constants ---------------- */
+const PROVINCES = {
+  "Central":"Kabwe,Chibombo,Chisamba,Chitambo,Itezhi-Tezhi,Kapiri Mposhi,Luano,Mkushi,Mumbwa,Ngabwe,Serenje,Shibuyunji",
+  "Copperbelt":"Chililabombwe,Chingola,Kalulushi,Kitwe,Luanshya,Lufwanyama,Masaiti,Mpongwe,Mufulira,Ndola",
+  "Eastern":"Chadiza,Chama,Chasefu,Chipangali,Chipata,Kasenengwa,Katete,Lumezi,Lundazi,Lusangazi,Mambwe,Nyimba,Petauke,Sinda,Vubwi",
+  "Luapula":"Chembe,Chiengi,Chifunabuli,Chipili,Kawambwa,Lunga,Mansa,Milenge,Mwansabombwe,Mwense,Nchelenge,Samfya",
+  "Lusaka":"Lusaka,Chilanga,Chirundu,Chongwe,Kafue,Luangwa,Rufunsa",
+  "Muchinga":"Chinsali,Isoka,Kanchibiya,Lavushimanda,Mafinga,Mpika,Nakonde,Shiwang'andu",
+  "Northern":"Chilubi,Kaputa,Kasama,Lunte,Lupososhi,Luwingu,Mbala,Mporokoso,Mpulungu,Mungwi,Nsama,Senga Hill",
+  "North-Western":"Chavuma,Ikelenge,Kabompo,Kalumbila,Kasempa,Manyinga,Mufumbwe,Mushindamo,Mwinilunga,Solwezi,Zambezi",
+  "Southern":"Chikankata,Choma,Gwembe,Kalomo,Kazungula,Livingstone,Mazabuka,Monze,Namwala,Pemba,Siavonga,Sinazongwe,Zimba",
+  "Western":"Kalabo,Kaoma,Limulunga,Luampa,Lukulu,Mitete,Mongu,Mulobezi,Mwandi,Nalolo,Nkeyema,Senanga,Sesheke,Shang'ombo,Sikongo,Sioma"
+};
+const SECTORS = ["Finance","IT","Healthcare","Engineering","Education","Mining","Agriculture","Legal","Marketing & Sales","Human Resources","NGO","Other"];
+const STATUSES = ["Pending","Shortlisted","Interview","Declined"];
+const LABEL = s => s === "Interview" ? "Accepted" : s;                 // "Interview" is stored for accepted applications
+const HIRING = ["White Collar","General Workers","Both"];
+const waLink = (number, text) => `https://wa.me/26${number}?text=${encodeURIComponent(text)}`;
+
+/* ---------------- helpers ---------------- */
+const $  = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "K" + Number(n).toLocaleString("en-ZM", {maximumFractionDigits:2});
+const day = d => new Date(d).toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"});
+const cleanPhone = p => String(p || "").replace(/[\s-]/g, "");
+
+function phoneError(raw){
+  const p = cleanPhone(raw);
+  if (!/^\d{10}$/.test(p)) return "Phone number must be exactly 10 digits, for example 097 followed by 7 digits.";
+  if (!/^0(97|77|57|96|76|56|95|75|55)/.test(p)) return "Start with a Zambian mobile prefix: 097, 077, 057, 096, 076, 056, 095, 075 or 055.";
+  const r = p.slice(3);
+  if (/(\d)\1{5}/.test(r) || /^(\d{2})\1\1/.test(r) || "01234567890123456".includes(r) || "98765432109876543".includes(r))
+    return "That looks like a dummy number. Please enter your real mobile number.";
+  return "";
+}
+
+const memory = {};
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); if (v !== null) return JSON.parse(v); } catch(e){} return k in memory ? JSON.parse(memory[k]) : d; },
+  set(k, v){ memory[k] = JSON.stringify(v); try { localStorage.setItem(k, memory[k]); } catch(e){} },
+  del(k){ delete memory[k]; try { localStorage.removeItem(k); } catch(e){} }
+};
+
+let toastTimer;
+function toast(msg, bad){
+  const t = $("#toast"); t.textContent = msg; t.className = bad ? "bad" : ""; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3800);
+}
+
+const adultMax = () => { const d = new Date(); d.setFullYear(d.getFullYear() - 18); return d.toLocaleDateString("en-CA"); };
+const dob = s => s ? new Date(s + "T00:00:00").toLocaleDateString("en-GB", {day:"numeric", month:"short", year:"numeric"}) : "Not given";
+
+/* ---------- photos ---------- */
+async function loadImage(file){
+  const url = URL.createObjectURL(file);
+  try { const img = new Image(); img.src = url; await img.decode(); return img; }
+  catch(e){ throw new Error("That file is not a photo we can open. Use a JPG or PNG picture."); }
+  finally { URL.revokeObjectURL(url); }
+}
+async function shrink(file, max){
+  const img = await loadImage(file), k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+  const dataUrl = c.toDataURL("image/jpeg", .85);
+  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .85));
+  return { canvas:c, blob, dataUrl, longSide:Math.max(img.width, img.height) };
+}
+function friendly(e){
+  const m = (e && e.message) || String(e);
+  if (/invalid login credentials/i.test(m)) return "Wrong email or password.";
+  if (/email not confirmed/i.test(m)) return "Please open the confirmation link sent to your email, then log in.";
+  if (/already registered/i.test(m)) return m;
+  if (/token has expired|otp.*(expired|invalid)|invalid.*(otp|token)/i.test(m)) return "That code is wrong or has expired. Check it or ask for a new one.";
+  if (/different from the old password/i.test(m)) return "Choose a password you have not used before.";
+  if (/not authorized/i.test(m)) return "The email could not be sent. The app owner needs to set up email sending in Supabase.";
+  if (/error sending/i.test(m)) return "The email could not be sent. Please try again later.";
+  if (/applications_job_id_applicant_email/i.test(m)) return "You have already applied for this job.";
+  if (/max_applications/i.test(m)) return "Application limit must be between 100 and 180.";
+  if (/phone.*(key|check)/i.test(m)) return "That phone number is invalid or already registered.";
+  if (/rate limit/i.test(m)) return "Too many attempts. Please wait a while and try again.";
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return "No connection. Check your internet and the Supabase URL.";
+  if (/invalid api key/i.test(m)) return "The Supabase key in this file is not correct.";
+  if (/does not exist|schema cache/i.test(m)) return "The database is not set up yet. Run the SQL script in Supabase.";
+  return m;
+}
+
+/* =====================================================================
+   BACKENDS: both expose the same functions
+   ===================================================================== */
+const recoveryLink = /type=recovery/.test(location.hash);
+const keysSet = !/YOUR_/.test(SUPABASE_URL + SUPABASE_ANON_KEY) && SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim();
+
+function isSecretKey(k){
+  if (k.startsWith("sb_secret_")) return true;
+  try { return JSON.parse(atob(k.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).role === "service_role"; }
+  catch(e){ return false; }
+}
+
+/* ---------- Supabase ---------- */
+function supabaseBackend(){
+  const url = new URL(SUPABASE_URL.trim()).origin;
+  const sb = window.supabase.createClient(url, SUPABASE_ANON_KEY.trim());
+  const ok = ({data, error}) => { if (error) throw error; return data; };
+
+  async function fetchAll(make){               // Supabase returns max 1000 rows per request
+    let rows = [], from = 0;
+    for (;;){
+      const page = ok(await make().range(from, from + 999));
+      rows = rows.concat(page);
+      if (page.length < 1000) return rows;
+      from += 1000;
+    }
+  }
+
+  async function me(){
+    const { session } = ok(await sb.auth.getSession());
+    if (!session) return null;
+    const id = session.user.id;
+    if (ok(await sb.rpc("is_admin"))) return { id, role:"admin", email:session.user.email, profile:{} };
+    const s = ok(await sb.from("users_profiles").select("*").eq("id", id).maybeSingle());
+    if (s) return { id, role:"seeker", email:s.email, profile:s };
+    const c = ok(await sb.from("employers").select("*").eq("id", id).maybeSingle());
+    if (c) return { id, role:"employer", email:c.owner_email, profile:c };
+    await sb.auth.signOut();
+    throw new Error("No NX Careers profile was found for this account.");
+  }
+
+  const exists = async (email, phone, exclude=null) =>
+    ok(await sb.rpc("check_account_exists", { p_email:email, p_phone:phone, p_exclude:exclude }));
+
+  async function upload(bucket, uid, label, photo){
+    const path = `${uid}/${label}-${Date.now()}.jpg`;
+    ok(await sb.storage.from(bucket).upload(path, photo.blob, { contentType:"image/jpeg" }));
+    return path;
+  }
+  const rpc = async (name, args) => ok(await sb.rpc(name, args));
+
+  return {
+    me, exists,
+    async sendReset(email){
+      const redirectTo = location.protocol.startsWith("http") ? location.origin + location.pathname : undefined;
+      ok(await sb.auth.resetPasswordForEmail(email, { redirectTo }));
+    },
+    async verifyCode(email, token){ ok(await sb.auth.verifyOtp({ email, token, type:"recovery" })); },
+    async setPassword(password){ ok(await sb.auth.updateUser({ password })); return await me(); },
+    companies: () => fetchAll(() => sb.rpc("company_directory")),
+    contacts: () => rpc("accepted_contacts"),
+    viewJob: id => rpc("record_job_view", { p_job:id }),
+    async uploadLogo(user, photo){
+      const path = await upload("logos", user.id, "logo", photo);
+      const logo_url = sb.storage.from("logos").getPublicUrl(path).data.publicUrl;
+      ok(await sb.from("employers").update({ logo_url }).eq("id", user.id).select().single());
+      const old = user.profile.logo_url?.split("/logos/")[1];
+      if (old) await sb.storage.from("logos").remove([old]);
+      return await me();
+    },
+    async adminData(){
+      const employers = await fetchAll(() => sb.from("employers").select("*").order("verified").order("created_at", {ascending:false}).order("id"));
+      return { employers };
+    },
+    verifyEmployer: (id, value) => rpc("admin_set_verified", { p_id:id, p_value:value }),
+    onSignOut(fn){ sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") setTimeout(fn, 0); }); },
+    async signUp(role, email, password, data){
+      const redirect = location.protocol.startsWith("http") ? location.origin + location.pathname : undefined;
+      const res = await sb.auth.signUp({ email, password, options:{ data:{ role, ...data }, emailRedirectTo:redirect } });
+      if (res.error){
+        if (/database error/i.test(res.error.message))
+          throw new Error("Sign-up was refused. That email or phone may already be registered.");
+        throw res.error;
+      }
+      return res.data.session ? await me() : null;     // null = must confirm email first
+    },
+    async logIn(email, password){ ok(await sb.auth.signInWithPassword({ email, password })); return await me(); },
+    async logOut(){ await sb.auth.signOut(); },
+    async updateProfile(user, data){
+      const table = user.role === "seeker" ? "users_profiles" : "employers";
+      ok(await sb.from(table).update(data).eq("id", user.id).select().single());
+      return await me();
+    },
+    listJobs: () => fetchAll(() => sb.from("jobs").select("*").order("created_at", {ascending:false}).order("id")),
+    myApplications: () => fetchAll(() => sb.from("applications").select("*, jobs(job_title, company_name, town, employer_verified)").order("created_at", {ascending:false}).order("id")),
+    async apply(user, jobId, note){
+      ok(await sb.from("applications").insert({
+        job_id:jobId, applicant_email:user.email, applicant_name:user.profile.full_name,
+        applicant_phone:user.profile.phone_number, cover_note:note || null }));
+    },
+    async postJob(user, job){
+      ok(await sb.from("jobs").insert({ ...job, employer_id:user.id, company_name:user.profile.company_name }));
+    },
+    async setJobStatus(id, status){ ok(await sb.from("jobs").update({status}).eq("id", id).select().single()); },
+    employerApplications: () => fetchAll(() => sb.rpc("employer_applicants")),
+    setApplicationStatus: (id, status) => rpc("set_application_status", { p_id:id, p_status:status })
+  };
+}
+
+/* ---------- Demo mode (data stays on this device) ---------- */
+function demoBackend(){
+  const KEY = "nx_demo_v3";
+  const hash = s => { let h = 5381; for (const c of String(s)) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h; };
+  let resetCode = null, resetEmail = null;
+  const uid = () => "d" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  const ago = n => new Date(Date.now() - n*864e5).toISOString();
+
+  function seed(){
+    const seeker = (id,email,full_name,phone_number,town,category,date_of_birth,extra) => ({id,email,full_name,phone_number,town,category,date_of_birth,password:hash("demo1234"),created_at:ago(30),...extra});
+    const job = (id,employer_id,company_name,job_title,category,town,salary_zmw,max_applications,current_applications,description,d) =>
+      ({id,employer_id,company_name,job_title,category,town,salary_zmw,max_applications,current_applications,
+        status: current_applications >= max_applications ? "Closed" : "Open", description, created_at:ago(d),
+        pay_after: d % 2 ? "2 weeks" : "1 month", employer_verified: employer_id !== "x2"});
+    const app = (id,job_id,u,status,cover_note,d) => ({id,job_id,applicant_email:u.email,applicant_name:u.full_name,applicant_phone:u.phone_number,status,cover_note,created_at:ago(d)});
+    const users = [
+      seeker("s1","demo.seeker@example.com","Chanda Mwila","0977482913","Lusaka","White Collar","1999-03-14",{qualification:"BSc Computer Science",sector:"IT",experience_years:2}),
+      seeker("s2","mutale@example.com","Mutale Banda","0966281734","Kitwe","General Jobs","1992-08-02",{}),
+      seeker("s3","thandiwe@example.com","Thandiwe Phiri","0955817263","Lusaka","White Collar","1996-11-23",{qualification:"Diploma in Accountancy",sector:"Finance",experience_years:4})
+    ];
+    return {
+      session:null, users,
+      admin:{id:"admin",email:"demo.admin@example.com",password:hash("demo1234")},
+      employers:[{id:"e1",owner_email:"demo.employer@example.com",company_name:"Sample Logistics (Demo)",contact_person:"Bwalya Tembo",phone:"0976350482",town:"Lusaka",hiring_category:"Both",whatsapp:"0977159264",verified:false,password:hash("demo1234"),created_at:ago(40)},
+        ...[["x1","Example Tech Hub (Demo)","Kitwe","White Collar"],["x2","Fictional Lodge (Demo)","Livingstone","General Workers"],["x3","Placeholder Mining Services (Demo)","Ndola","White Collar"],
+            ["x4","Sample Security (Demo)","Kabwe","General Workers"],["x5","Sample Agro (Demo)","Serenje","Both"]].map(([id,company_name,town,hiring_category]) =>
+          ({id,company_name,town,hiring_category,owner_email:id+"@example.com",contact_person:"Demo Contact",verified:id !== "x2",created_at:ago(60)}))],
+      jobs:[
+        job("j1","e1","Sample Logistics (Demo)","Delivery Driver","General Workers","Lusaka",5500,150,1,"Deliver goods around Lusaka. Requires a valid driving licence and 2 years of driving experience.",1),
+        job("j2","e1","Sample Logistics (Demo)","Accounts Assistant","White Collar","Lusaka",8500,120,2,"Support invoicing and reconciliations. Diploma in Accountancy or similar.",3),
+        job("j3","x1","Example Tech Hub (Demo)","IT Support Intern","White Collar","Kitwe",3000,100,42,"Six month internship helping users with computers, printers and networks.",2),
+        job("j4","x2","Fictional Lodge (Demo)","Front Desk Receptionist","General Workers","Livingstone",4200,130,87,"Welcome guests, manage bookings and handle payments. Shift work.",4),
+        job("j5","x3","Placeholder Mining Services (Demo)","Safety Officer","White Collar","Ndola",14000,110,110,"Lead site safety inspections and training. Relevant diploma required.",9),
+        job("j6","x4","Sample Security (Demo)","Security Guard","General Workers","Kabwe",3200,180,64,"Day and night shifts guarding commercial premises.",5),
+        job("j7","x5","Sample Agro (Demo)","Farm Supervisor","General Workers","Serenje",4800,100,12,"Lead a small team through planting and harvest.",1)
+      ],
+      applications:[
+        app("a1","j1",users[1],"Pending","I have 5 years of driving experience.",1),
+        app("a2","j2",users[2],"Pending","",2),
+        app("a3","j2",users[0],"Shortlisted","I am keen to move into finance systems.",2)
+      ]
+    };
+  }
+
+  let db = store.get(KEY, null) || (() => { const d = seed(); d.jobs.filter(j => j.employer_id === "e1").forEach(j => j.employer_verified = false); return d; })();
+  const save = () => store.set(KEY, db);
+  const copy = v => JSON.parse(JSON.stringify(v));
+  const me = async () => {
+    const id = db.session; if (!id) return null;
+    if (id === "admin") return { id, role:"admin", email:db.admin.email, profile:{} };
+    const s = db.users.find(u => u.id === id);
+    if (s) return { id, role:"seeker", email:s.email, profile:copy(s) };
+    const c = db.employers.find(u => u.id === id);
+    return c ? { id, role:"employer", email:c.owner_email, profile:copy(c) } : null;
+  };
+  const account = email => db.admin.email === email ? db.admin : db.users.find(x => x.email === email) || db.employers.find(x => x.owner_email === email);
+  const exists = async (email, phone, exclude=null) => ({
+    email_taken: db.users.some(u => u.id !== exclude && u.email === email) || db.employers.some(u => u.id !== exclude && u.owner_email === email),
+    phone_taken: db.users.some(u => u.id !== exclude && u.phone_number === phone) || db.employers.some(u => u.id !== exclude && u.phone === phone)
+  });
+
+  return {
+    me, exists, onSignOut(){},
+    reset(){ store.del(KEY); db = seed(); db.jobs.filter(j => j.employer_id === "e1").forEach(j => j.employer_verified = false); },
+    async sendReset(email){
+      resetEmail = email; resetCode = String(Math.floor(100000 + Math.random() * 900000));
+      return resetCode;
+    },
+    async verifyCode(email, code){
+      if (email !== resetEmail || code !== resetCode || !account(email)) throw new Error("Token has expired or is invalid");
+    },
+    async setPassword(password){ const a = account(resetEmail); a.password = hash(password); db.session = a.id; resetCode = null; save(); return me(); },
+    async companies(){ return copy(db.employers.map(({id,company_name,town,logo_url,verified,hiring_category}) => ({id,company_name,town,logo_url,verified,hiring_category}))); },
+    async contacts(){
+      const u = db.users.find(x => x.id === db.session);
+      return db.applications.filter(a => a.applicant_email === u.email && a.status === "Interview")
+        .map(a => ({ application_id:a.id, whatsapp:db.employers.find(e => e.id === db.jobs.find(j => j.id === a.job_id).employer_id)?.whatsapp }))
+        .filter(c => c.whatsapp);
+    },
+    async viewJob(id){
+      if (!db.users.some(u => u.id === db.session)) return;
+      const key = id + ":" + db.session; db.viewed ||= [];
+      if (db.viewed.includes(key)) return;
+      db.viewed.push(key); const j = db.jobs.find(x => x.id === id); j.views = (j.views || 0) + 1; save();
+    },
+    async uploadLogo(user, photo){
+      const c = db.employers.find(x => x.id === user.id);
+      c.logo_url = (await shrink(photo.blob, 160)).dataUrl;
+      db.jobs.filter(j => j.employer_id === user.id).forEach(j => j.company_logo = c.logo_url);
+      save(); return me();
+    },
+    async adminData(){
+      return copy({ employers:db.employers });
+    },
+    async verifyEmployer(id, value){
+      db.employers.find(x => x.id === id).verified = value;
+      db.jobs.filter(j => j.employer_id === id).forEach(j => j.employer_verified = value); save();
+    },
+    async signUp(role, email, password, data){
+      const id = uid(), row = { id, ...data, password:hash(password), verified:false, created_at:new Date().toISOString() };
+      if (role === "seeker") db.users.push({ ...row, email }); else db.employers.push({ ...row, owner_email:email });
+      db.session = id; save(); return me();
+    },
+    async logIn(email, password){
+      const u = account(email);
+      if (!u || u.password !== hash(password)) throw new Error("Invalid login credentials");
+      db.session = u.id; save(); return me();
+    },
+    async logOut(){ db.session = null; save(); },
+    async updateProfile(user, data){
+      const list = user.role === "seeker" ? db.users : db.employers;
+      const row = list.find(x => x.id === user.id);
+      if (user.role === "employer" && row.company_name !== data.company_name) row.verified = false;
+      Object.assign(row, data);
+      if (user.role === "employer") db.jobs.filter(j => j.employer_id === user.id).forEach(j => Object.assign(j, { company_name:row.company_name, employer_verified:row.verified }));
+      save(); return me();
+    },
+    async listJobs(){ return copy(db.jobs).sort((a,b) => b.created_at.localeCompare(a.created_at)); },
+    async myApplications(){
+      const u = db.users.find(x => x.id === db.session);
+      return copy(db.applications.filter(a => a.applicant_email === u.email))
+        .map(a => ({ ...a, jobs: db.jobs.find(j => j.id === a.job_id) }))
+        .sort((a,b) => b.created_at.localeCompare(a.created_at));
+    },
+    async apply(user, jobId, note){
+      const j = db.jobs.find(x => x.id === jobId);
+      if (!j || j.status !== "Open") throw new Error("This job is closed to new applications");
+      if (db.applications.some(a => a.job_id === jobId && a.applicant_email === user.email)) throw new Error("You have already applied for this job.");
+      db.applications.push({ id:uid(), job_id:jobId, applicant_email:user.email, applicant_name:user.profile.full_name,
+        applicant_phone:user.profile.phone_number, cover_note:note, status:"Pending", created_at:new Date().toISOString() });
+      if (++j.current_applications >= j.max_applications) j.status = "Closed";
+      save();
+    },
+    async postJob(user, job){
+      db.jobs.push({ ...job, company_logo:user.profile.logo_url, employer_verified:user.profile.verified, id:uid(), employer_id:user.id, company_name:user.profile.company_name, current_applications:0, views:0, status:"Open", created_at:new Date().toISOString() });
+      save();
+    },
+    async setJobStatus(id, status){
+      const j = db.jobs.find(x => x.id === id);
+      j.status = j.current_applications >= j.max_applications ? "Closed" : status; save();
+    },
+    async employerApplications(){
+      const mine = Object.fromEntries(db.jobs.filter(j => j.employer_id === db.session).map(j => [j.id, j]));
+      return copy(db.applications.filter(a => mine[a.job_id]))
+        .map(a => {
+          const p = db.users.find(u => u.email === a.applicant_email), white = p.category === "White Collar";
+          const verified = db.employers.find(e => e.id === db.session).verified;
+          return { id:a.id, job_id:a.job_id, job_title:mine[a.job_id].job_title, status:a.status, cover_note:a.cover_note, created_at:a.created_at,
+            full_name:p.full_name, date_of_birth:p.date_of_birth, town:p.town, category:p.category,
+            sector: white ? p.sector : null, qualification: white ? p.qualification : null, experience_years: white ? p.experience_years : null,
+            phone: verified && ["Shortlisted","Interview"].includes(a.status) ? p.phone_number : null };
+        })
+        .sort((a,b) => b.created_at.localeCompare(a.created_at));
+    },
+    async setApplicationStatus(id, status){ db.applications.find(a => a.id === id).status = status; save(); }
+  };
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+let api, demo = false;
+const S = { user:null, tab:"home", jobs:[], apps:[], q:"", cat:"All", town:"All", view:"all", company:"", jobFilter:"All", statusFilter:"All", shown:30 };
+
+const ICONS = {
+  home:'<path d="M3 10.5 12 3l9 7.500V21h-6v-6H9v6H3z"/>',
+  file:'<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>',
+  bulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.700V16h8v-1.300A7 7 0 0 0 12 2z"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900 7 7M17 17l2.100 2.100M4.900 19.100 7 17M17 7l2.100-2.100"/>',
+  bell:'<path d="M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 21h4"/>',
+  brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18"/>',
+  cap:'<path d="m2 9 10-5 10 5-10 5zM6 11v6c3 3 9 3 12 0v-6"/>',
+  build:'<path d="M4 21V4h10v17M14 9h6v12M2 21h20M8 8h2M8 12h2M8 16h2"/>',
+  mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  city:'<path d="M3 21V9h6v12M9 21V3h7v18M16 21v-9h5v9M2 21h20M12 7h1M12 11h1M12 15h1M5.500 13h1M5.500 17h1M18.500 16h1"/>',
+  eye:'<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M4 4l16 16M10 5.200A10 10 0 0 1 12 5c6.400 0 10 7 10 7a18 18 0 0 1-3 3.800M6.500 6.800C3.600 8.800 2 12 2 12s3.600 7 10 7a10 10 0 0 0 4-.800M10 10a3 3 0 0 0 4 4"/>',
+  people:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M18 15c3 .500 4 3 4 6"/>'
+};
+const icon = (n, size=22, fill="none") => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+
+const tick = v => v ? `<svg width="17" height="17" viewBox="0 0 24 24" role="img" aria-label="Verified employer" style="display:inline-block;vertical-align:-3px;margin-left:.25rem"><circle cx="12" cy="12" r="11" fill="#1D9BF0"/><path d="m7 12.500 3.200 3.200L17 9" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>` : "";
+const logoBox = url => url ? `<img class="clogo" src="${esc(url)}" alt="Company logo">` : `<span class="clogo" aria-hidden="true">${icon("city",24)}</span>`;
+const nxLogo = width => `<svg style="display:block;margin:0 auto" viewBox="425 260 610 342" width="${width}" role="img" aria-label="NX logo" fill="#fff"><path d="M437 270 689 477V270H706V513L437 292Z"/><path d="M438 336 717 567 858 435 1020 590H996L858 459 717 590 455 372V590H438Z"/><path d="M724 270H749L858 389 966 270H991L858 418Z"/></svg>`;
+
+const options = (list, sel, first) =>
+  (first ? `<option value="${first[0]}">${first[1]}</option>` : "") +
+  list.map(v => `<option ${v === sel ? "selected" : ""}>${esc(v)}</option>`).join("");
+const input = (name, label, attrs="", value="") =>
+  `<label class="field"><span>${label}</span><input class="input" name="${name}" value="${esc(value)}" ${attrs}></label>`;
+const townSelect = value => `<div class="field"><span>Town</span><input type="hidden" name="town" value="${esc(value)}">
+  <button type="button" class="input text-left" data-act="pickTown">${esc(value || "Select…")}</button></div>`;
+const passwordInput = (label, auto) => `<div class="field"><span>${label}</span><div class="pw">
+  <input class="input" name="password" type="password" autocomplete="${auto}" aria-label="${label}">
+  <button type="button" data-act="eye" aria-label="Show password" aria-pressed="false">${icon("eye")}</button></div></div>`;
+const select = (name, label, list, value="") =>
+  `<label class="field"><span>${label}</span><select class="input" name="${name}">${options(list, value, ["","Select…"])}</select></label>`;
+
+const demoBanner = () => demo ? `<div class="card mb-4 text-xs" style="border-color:#55707F;padding:.6rem .8rem"><b style="color:var(--paper)">Demo Mode.</b> No Supabase keys yet, so data stays on this device only.</div>` : "";
+
+function setScreen(html, nav){
+  closeSheet();
+  $("#app").innerHTML = `<div class="screen ${nav ? "with-nav" : ""}">${demoBanner()}${html}</div>${nav ? navBar() : ""}`;
+  window.scrollTo(0,0);
+}
+
+function navBar(){
+  if (S.user.role === "admin") return "";
+  const tabs = S.user.role === "seeker"
+    ? [["home","Home","home"],["apps","My Applications","file"],["tips","Career Tips","bulb"],["settings","Settings","gear"]]
+    : [["dash","Dashboard","home"],["post","Post a Job","plus"],["applicants","Applicants","people"],["company","Company Profile","build"]];
+  return `<nav class="nav">${tabs.map(([id,label,ic]) =>
+    `<button class="navb ${S.tab === id ? "on" : ""}" data-act="tab" data-id="${id}" ${S.tab === id ? 'aria-current="page"' : ""}>${icon(ic)}<span>${label}</span></button>`).join("")}</nav>`;
+}
+
+/* ---------- welcome / auth ---------- */
+function welcome(mode="join"){
+  setScreen(`
+    <div class="text-center mt-6 mb-7">
+      ${nxLogo(170)}
+      <div class="slogan mt-3">Dream it, Find it, Achieve it</div>
+      <h1 class="text-3xl font-extrabold tracking-tight mt-5">NX Careers</h1>
+      <p class="mt-2 italic" style="color:var(--mute)">“Your jobs are our responsibilities.”</p>
+    </div>
+    <div class="flex justify-center gap-2 mb-5">
+      <button class="chip ${mode === "join" ? "on" : ""}" data-act="welcome" data-id="join">Create account</button>
+      <button class="chip ${mode === "login" ? "on" : ""}" data-act="welcome" data-id="login">Log In</button>
+    </div>
+    ${mode === "join" ? `
+      <div class="grid gap-3">
+        <button class="btn btn-paper" style="min-height:3.5rem;font-size:1.05rem" data-act="signup" data-id="seeker">Job Seeker ${icon("brief")}</button>
+        <button class="btn btn-paper" style="min-height:3.5rem;font-size:1.05rem" data-act="signup" data-id="employer">Employer ${icon("city")}</button>
+      </div>` : `
+      <div class="card" data-enter="login">
+        <div class="err" hidden></div>
+        ${input("email","Email",'type="email" autocomplete="email"')}
+        ${passwordInput("Password","current-password")}
+        <button class="btn btn-paper w-full" data-act="login">Log In</button>
+        <button class="link w-full mt-2" data-act="forgot" hidden>Forgot password? Email me a code</button>
+      </div>`}
+    ${demo ? `<div class="mt-6 text-center text-sm" style="color:var(--mute)">Just looking?
+      <div class="grid grid-cols-2 gap-2 mt-2">
+        <button class="btn btn-ghost" data-act="try" data-id="demo.seeker@example.com">Try as seeker</button>
+        <button class="btn btn-ghost" data-act="try" data-id="demo.employer@example.com">Try as employer</button>
+      </div><button class="link mt-2" data-act="try" data-id="demo.admin@example.com">Try as admin</button></div>` : ""}
+    <div class="text-center mt-6"><button class="link" data-act="privacy">Privacy Notice</button></div>
+  `);
+}
+
+function seekerFields(p={}){
+  const white = (p.category || "White Collar") === "White Collar";
+  return `
+    ${input("full_name","Full name",'autocomplete="name" maxlength="100"', p.full_name)}
+    ${input("date_of_birth","Date of birth",`type="date" max="${adultMax()}" min="1930-01-01"`, p.date_of_birth)}
+    ${input("phone_number","Mobile number (10 digits)",'type="tel" inputmode="numeric" maxlength="13" placeholder="097XXXXXXX"', p.phone_number)}
+    ${townSelect(p.town)}
+    <label class="field"><span>Category</span><select class="input" name="category" data-change="category">
+      ${options(["White Collar","General Jobs"], p.category || "White Collar")}</select></label>
+    <div data-group="White Collar" ${white ? "" : "hidden"}>
+      ${select("sector","Field you specialise in",SECTORS,p.sector)}
+      ${input("qualification","Qualifications",'maxlength="120" placeholder="e.g. BSc Computer Science"', p.qualification)}
+      ${input("experience_years","Years of experience",'type="number" min="0" max="60" inputmode="numeric"', p.experience_years)}
+    </div>`;
+}
+function employerFields(p={}){
+  return `
+    ${input("company_name","Company name",'autocomplete="organization" maxlength="120"', p.company_name)}
+    ${input("contact_person","Contact person",'autocomplete="name" maxlength="100"', p.contact_person)}
+    ${input("phone","Mobile number (10 digits)",'type="tel" inputmode="numeric" maxlength="13" placeholder="097XXXXXXX"', p.phone)}
+    ${townSelect(p.town)}
+    ${input("whatsapp","Business WhatsApp number (10 digits)",'type="tel" inputmode="numeric" maxlength="13" placeholder="097XXXXXXX"', p.whatsapp)}
+    <p class="text-xs -mt-2 mb-3" style="color:var(--mute)">Only applicants you accept can see this number.</p>
+    <div class="field"><span>Hiring category</span><input type="hidden" name="hiring_category" value="${esc(p.hiring_category || "White Collar")}">
+      <div class="grid grid-cols-3 gap-2">${HIRING.map(c => {
+        const on = (p.hiring_category || "White Collar") === c;
+        return `<button type="button" class="btn ${c === "Both" ? "kiwi" : on ? "btn-paper" : "btn-ghost"}" style="padding:.4rem;font-size:.8rem" data-act="hire" data-id="${c}" aria-pressed="${on}">${on ? "✓ " : ""}${c}</button>`;
+      }).join("")}</div></div>
+    <label class="field"><span>Company logo (optional)</span><input class="input" type="file" name="logo" accept="image/*"></label>`;
+}
+
+function signupScreen(role){
+  setScreen(`
+    <button class="link" data-act="welcome" data-id="join">← Back</button>
+    <h1 class="text-2xl font-bold mt-2 mb-4">${role === "seeker" ? "Job Seeker sign-up" : "Employer sign-up"}</h1>
+    <div class="card" data-enter="register">
+      ${input("email","Email",'type="email" autocomplete="email"')}
+      ${passwordInput(demo ? "Password (demo: do not use a real one)" : "Password (at least 8 characters)","new-password")}
+      ${role === "seeker" ? seekerFields() : employerFields()}
+      <label class="check"><input type="checkbox" name="agree"><span>I have read the <button class="link" style="padding:0" data-act="privacy">Privacy Notice</button> and agree to it.</span></label>
+      <div class="err" hidden></div>
+      <button class="btn btn-paper w-full" data-act="register" data-id="${role}">Create account</button>
+    </div>`);
+}
+
+const formData = box => Object.fromEntries($$("[name]:not([type=file]):not([type=checkbox])", box).map(el => [el.name, el.name === "password" ? el.value : el.value.trim()]));
+function showError(box, msg){ const e = $(".err", box); e.textContent = msg; e.hidden = false; e.scrollIntoView({block:"nearest", behavior:"smooth"}); }
+
+/* returns {data} ready for the database, or {error} */
+function readProfile(role, f){
+  if (role === "seeker"){
+    if (f.full_name.length < 2) return {error:"Enter your full name."};
+    const pe = phoneError(f.phone_number); if (pe) return {error:pe};
+    if (!f.date_of_birth) return {error:"Enter your date of birth."};
+    if (f.date_of_birth > adultMax()) return {error:"You must be 18 or older to join."};
+    if (!f.town) return {error:"Choose your town."};
+    const white = f.category === "White Collar";
+    if (white){
+      const y = Number(f.experience_years);
+      if (!f.qualification || !f.sector) return {error:"Enter your field and qualifications."};
+      if (f.experience_years === "" || !Number.isInteger(y) || y < 0 || y > 60) return {error:"Years of experience must be a whole number from 0 to 60."};
+    }
+    return {data:{ full_name:f.full_name, date_of_birth:f.date_of_birth, phone_number:cleanPhone(f.phone_number), town:f.town, category:f.category,
+      qualification: white ? f.qualification : null, sector: white ? f.sector : null, experience_years: white ? Number(f.experience_years) : null }};
+  }
+  if (f.company_name.length < 2 || f.contact_person.length < 2) return {error:"Enter the company name and contact person."};
+  const pe = phoneError(f.phone); if (pe) return {error:pe};
+  if (!f.town) return {error:"Choose your town."};
+  const we = phoneError(f.whatsapp); if (we) return {error:"Business WhatsApp: " + we};
+  return {data:{ whatsapp:cleanPhone(f.whatsapp), company_name:f.company_name, contact_person:f.contact_person, phone:cleanPhone(f.phone), town:f.town, hiring_category:f.hiring_category }};
+}
+
+async function register(role, box){
+  const f = formData(box), email = f.email.toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError(box, "Enter a valid email address.");
+  if (f.password.length < 8) return showError(box, "Password must be at least 8 characters.");
+  const {data, error} = readProfile(role, f);
+  if (error) return showError(box, error);
+  const taken = await api.exists(email, data.phone_number || data.phone);
+  if (taken.email_taken) return showError(box, "This email is already registered. Use Log In instead.");
+  if (taken.phone_taken) return showError(box, "This phone number is already registered.");
+  if (!$("[name=agree]", box).checked) return showError(box, "Please read and accept the Privacy Notice.");
+  let logo = null;
+  if (role === "employer"){ const file = $("[name=logo]", box).files[0]; if (file) logo = await shrink(file, 400); }
+  let user = await api.signUp(role, email, f.password, data);
+  if (!user){ welcome("login"); return toast("Account created. Confirm your email, then log in."); }
+  let problem = "";
+  try { if (logo) user = await api.uploadLogo(user, logo); }
+  catch(e){ problem = "Account created, but the photo did not upload: " + friendly(e); }
+  enter(user);
+  if (problem) toast(problem, true);
+}
+
+/* ---------- forgot password ---------- */
+const reset = { email:"", verified:false };
+async function forgot(email){
+  const demoCode = await api.sendReset(email);
+  Object.assign(reset, { email, verified:false });
+  resetScreen(false, demoCode);
+}
+function resetScreen(fromLink, demoCode){
+  reset.verified = fromLink;
+  setScreen(`
+    <button class="link" data-act="cancelReset">← Back</button>
+    <h1 class="text-2xl font-bold mt-2 mb-2">Reset password</h1>
+    ${fromLink ? "" : `<p class="text-sm mb-4 wrap" style="color:var(--mute)">If ${esc(reset.email)} has an account, we have emailed it a code. Check your spam folder too.</p>`}
+    ${demoCode ? `<div class="warn">Demo Mode: your code is <b>${demoCode}</b></div>` : ""}
+    <div class="card" data-enter="doReset">
+      ${fromLink ? "" : input("code","Code from the email",'inputmode="numeric" autocomplete="one-time-code" maxlength="10"')}
+      ${passwordInput("New password (at least 8 characters)","new-password")}
+      <div class="err" hidden></div>
+      <button class="btn btn-paper w-full" data-act="doReset">Save new password</button>
+      ${fromLink ? "" : `<button class="link w-full mt-2" data-act="resend">Send a new code</button>`}
+    </div>`);
+}
+async function doReset(box){
+  const f = formData(box);
+  if (!reset.verified && !/^\d{6,10}$/.test(f.code)) return showError(box, "Enter the code from the email.");
+  if (f.password.length < 8) return showError(box, "Password must be at least 8 characters.");
+  if (!reset.verified){ await api.verifyCode(reset.email, f.code); reset.verified = true; $("[name=code]", box).disabled = true; }
+  const user = await api.setPassword(f.password);
+  enter(user); toast("Password changed");
+}
+
+/* ---------- privacy notice ---------- */
+function privacy(){
+  const contact = PRIVACY_CONTACT.includes("@") ? esc(PRIVACY_CONTACT) : "the NX Careers team";
+  const part = (t, items) => `<h3 class="font-bold mt-4 mb-1">${t}</h3><ul class="list-disc pl-5 text-sm">${items.map(i => `<li class="mb-1">${i}</li>`).join("")}</ul>`;
+  openSheet(`<h2 class="text-xl font-bold">Privacy Notice</h2>` +
+    part("What we collect", [
+      "Job seekers: name, date of birth, email, phone, town, job category, your applications and cover notes, and which job posts you open. White collar: field, qualifications and years of experience.",
+      "Employers: company name, contact person, email, phone, business WhatsApp number, town, hiring category, logo and job posts."]) +
+    part("Why", ["To create your account, check age, match people with jobs and reduce fraud."]) +
+    part("Who sees it", [
+      "An employer you apply to sees your name, date of birth, location, cover note and, for white collar, your field, qualifications and experience.",
+      "Your phone number is shown only to an admin-approved employer who shortlists or accepts you.",
+      "A company's WhatsApp number is shown only to job seekers whose application it has accepted.",
+      "Signed-in users can see each company's name, town, logo, hiring category, blue tick and job posts.",
+      "Employers see how many people viewed a job, not who they were.",
+      "Admins can see company account details to verify them.",
+      "We do not sell your information."]) +
+    part("Where it is kept", [
+      "On servers run by our database provider, Supabase, which may be outside Zambia.",
+      "Your login, saved jobs and read notifications are also kept on your phone."]) +
+    part("Your choices", [`You can correct your details in Settings. To see, correct or delete your data, or to complain, contact ${contact}. You may also complain to Zambia's Data Protection Commissioner.`,
+      "We keep your data while your account is open, until you ask us to delete it."]));
+}
+
+/* ---------- admin ---------- */
+let adminRows = { employers:[] };
+async function admin(){
+  setScreen(`<h1 class="text-2xl font-bold mb-1">Admin</h1><p class="text-sm mb-4" style="color:var(--mute)">Approve employers to give them the blue tick.</p>
+    <div data-list class="grid gap-3">${loading}</div>
+    <button class="btn btn-ghost w-full mt-4" data-act="logout">Log out</button>`);
+  adminRows = await api.adminData(); drawAdmin();
+}
+function drawAdmin(){
+  $("[data-list]").innerHTML = adminRows.employers.map(e => `<article class="card">
+    <div class="flex gap-3">${logoBox(e.logo_url)}<div class="min-w-0"><h3 class="font-bold wrap">${esc(e.company_name)}${tick(e.verified)}</h3>
+      <p class="text-sm wrap" style="color:var(--mute)">${esc(e.contact_person)} · ${esc(e.town)}<br>${esc(e.phone || "")} · ${esc(e.owner_email)}<br>WhatsApp: ${esc(e.whatsapp || "not given")}</p></div></div>
+    <button class="btn ${e.verified ? "btn-ghost" : "btn-paper"} w-full mt-3" data-act="verify" data-id="${e.id}">${e.verified ? "Remove blue tick" : "Approve (give blue tick)"}</button>
+  </article>`).join("") || empty("No employers yet.");
+}
+
+/* ---------- shared data ---------- */
+function enter(user){
+  Object.assign(S, { user, tab: user.role === "seeker" ? "home" : "dash", q:"", cat:"All", town:"All", view:"all", company:"", jobFilter:"All", statusFilter:"All", shown:30, jobs:[], apps:[], companies:[], contacts:{} });
+  if (user.role === "admin") return admin().catch(e => toast(friendly(e), true));
+  go(S.tab);
+}
+
+async function load(){
+  const user = S.user;
+  const seeker = user.role === "seeker";
+  const [jobs, apps, companies, contacts] = await Promise.all([api.listJobs(), seeker ? api.myApplications() : api.employerApplications(),
+    seeker ? api.companies() : [], seeker ? api.contacts() : []]);
+  if (S.user !== user) return false;                 // logged out while loading
+  Object.assign(S, { jobs, apps, companies, contacts:Object.fromEntries(contacts.map(c => [c.application_id, c.whatsapp])) });
+  return true;
+}
+
+async function go(tab){
+  S.tab = tab;
+  const draw = { home, apps:myApps, tips, settings:settings, dash, post:postJob, applicants, company:settings }[tab];
+  draw();
+  if (["tips","settings","company","post"].includes(tab)) return;
+  try { if (await load() && S.tab === tab) refreshLists(); }
+  catch(e){ const el = $("[data-list]"); if (el) el.innerHTML = `<div class="err">${esc(friendly(e))}</div><button class="btn btn-ghost w-full" data-act="tab" data-id="${tab}">Try again</button>`; }
+}
+
+function refreshLists(){
+  if (S.tab === "home"){ drawFeed(); drawBadge(); }
+  if (S.tab === "apps") drawMyApps();
+  if (S.tab === "dash"){ drawDash(); drawBadge(); }
+  if (S.tab === "applicants") drawApplicants();
+}
+
+const loading = `<p class="text-center py-8" style="color:var(--mute)">Loading…</p>`;
+const empty = t => `<div class="card text-center text-sm" style="color:var(--mute)">${t}</div>`;
+
+/* ---------- job seeker ---------- */
+const savedKey = () => "nx_saved_" + S.user.id;
+const saved = () => store.get(savedKey(), []);
+const seenKey = () => "nx_seen_" + S.user.id;
+const sinceKey = () => "nx_since_" + S.user.id;
+const since = () => Date.parse(store.get(sinceKey(), S.user.profile.created_at));
+const newest = rows => rows.reduce((m, r) => Date.parse(r.created_at) > Date.parse(m) ? r.created_at : m, store.get(sinceKey(), S.user.profile.created_at));
+/* seeker: new jobs + employer replies. employer: new applications */
+function unread(){
+  if (S.user.role === "employer") return S.apps.filter(a => Date.parse(a.created_at) > since());
+  const seen = store.get(seenKey(), {});
+  return [...S.apps.filter(a => a.status !== "Pending" && seen[a.id] !== a.status), ...S.jobs.filter(j => j.status === "Open" && Date.parse(j.created_at) > since())];
+}
+const bellButton = () => `<button class="btn btn-ghost relative shrink-0" style="padding:.5rem .65rem" data-act="bell" aria-label="Notifications">${icon("bell")}
+  <span id="badge" class="absolute -top-1 -right-1 rounded-full text-xs font-bold px-1.5 kiwi" hidden></span></button>`;
+const isInternship = j => /\b(intern|internship|attachment|graduate trainee)\b/i.test(j.job_title + " " + j.description);
+
+function home(){
+  const quick = [["all","Browse Jobs","brief"],["intern","Internships","cap"],["employers","Top Employers","build"],["saved","Saved Jobs","mark"]];
+  setScreen(`
+    <header class="flex items-start justify-between gap-3 mb-4">
+      <h1 class="text-xl font-bold wrap">Welcome back, ${esc(S.user.profile.full_name)}!</h1>
+      ${bellButton()}
+    </header>
+    <input class="input" style="border-radius:999px;padding-left:1.1rem" type="search" placeholder="Search jobs, towns, companies..." aria-label="Search jobs, towns and companies" value="${esc(S.q)}" data-input="q">
+    <div class="flex gap-2 mt-3 overflow-x-auto">
+      ${["All","White Collar","General Jobs"].map(c => `<button class="chip ${S.cat === c ? "on" : ""}" data-act="cat" data-id="${c}">${c}</button>`).join("")}
+    </div>
+    <button type="button" class="input mt-3 text-left" aria-label="Filter by town" data-act="pickTown" data-mode="filter">${esc(S.town === "All" ? "All towns" : S.town)}</button>
+    <div class="grid grid-cols-4 gap-2 mt-4 mb-5">
+      ${quick.map(([v,l,ic]) => `<button class="card flex flex-col items-center gap-2 text-center cursor-pointer" style="padding:.75rem .25rem;color:var(--text)" data-act="view" data-id="${v}">
+        <span style="color:var(--paper)">${icon(ic,26)}</span><span class="text-xs font-semibold leading-tight">${l}</span></button>`).join("")}
+    </div>
+    <h2 id="feedTitle" class="font-bold mb-3">Latest jobs</h2>
+    <div data-list class="grid gap-3">${loading}</div>`, true);
+}
+
+/* every word typed must appear somewhere */
+const matches = text => { const t = text.toLowerCase(); return S.q.toLowerCase().split(/\s+/).every(w => t.includes(w)); };
+function filteredJobs(){
+  const s = saved();
+  const cat = S.cat === "General Jobs" ? "General Workers" : S.cat;
+  return S.jobs.filter(j =>
+    (cat === "All" || j.category === cat) &&
+    (S.town === "All" || j.town === S.town) &&
+    (!S.company || j.employer_id === S.company) &&
+    (S.view !== "intern" || isInternship(j)) &&
+    (S.view !== "saved" || s.includes(j.id)) &&
+    matches(`${j.job_title} ${j.company_name} ${j.town} ${j.category} ${j.description}`));
+}
+const foundCompanies = () => S.companies.filter(c => (S.town === "All" || c.town === S.town) && matches(`${c.company_name} ${c.town} ${c.hiring_category}`));
+function companyCard(c){
+  const n = S.jobs.filter(j => j.employer_id === c.id && j.status === "Open").length;
+  return `<button class="card flex items-center gap-3 text-left cursor-pointer" style="color:var(--text)" data-act="company" data-id="${c.id}">
+    ${logoBox(c.logo_url)}<span class="flex-1 min-w-0"><b class="wrap">${esc(c.company_name)}${tick(c.verified)}</b>
+    <span class="block text-xs" style="color:var(--mute)">${esc(c.town)}</span></span><span class="tag shrink-0">${n} open ${n === 1 ? "job" : "jobs"}</span></button>`;
+}
+
+function applyButton(j){
+  const applied = S.apps.some(a => a.job_id === j.id);
+  const closed = j.status === "Closed";
+  return `<button class="btn btn-paper flex-1" data-act="apply" data-id="${j.id}" ${applied || closed ? "disabled" : ""}>${applied ? "Applied ✓" : closed ? "Closed" : "Apply"}</button>`;
+}
+
+function jobCard(j){
+  const isSaved = saved().includes(j.id);
+  return `<article class="card">
+    <div class="flex justify-between gap-3">
+      ${logoBox(j.company_logo)}
+      <div class="min-w-0 flex-1"><h3 class="font-bold wrap">${esc(j.job_title)}</h3>
+        <p class="text-sm wrap" style="color:var(--mute)">${esc(j.company_name)}${tick(j.employer_verified)} · ${esc(j.town)}</p></div>
+      <div class="text-right shrink-0 font-extrabold">${money(j.salary_zmw)}</div>
+    </div>
+    ${j.pay_after ? `<p class="text-xs mt-2 wrap">Pay duration: <b>${esc(j.pay_after)}</b></p>` : ""}
+    <p class="clamp text-sm mt-2 wrap">${esc(j.description)}</p>
+    <div class="flex justify-between items-center mt-3 text-xs" style="color:var(--mute)">
+      <span class="tag">${esc(j.category)}</span><span>${j.current_applications} / ${j.max_applications} applicants</span></div>
+    <div class="flex gap-2 mt-3">
+      ${applyButton(j)}
+      <button class="btn btn-ghost" data-act="details" data-id="${j.id}">Details</button>
+      <button class="btn btn-ghost" style="padding:.5rem .7rem;${isSaved ? "color:var(--paper)" : ""}" data-act="save" data-id="${j.id}" aria-pressed="${isSaved}" aria-label="Save job">${icon("mark",20,isSaved ? "currentColor" : "none")}</button>
+    </div>
+  </article>`;
+}
+
+function drawFeed(){
+  const el = $("[data-list]"); if (!el) return;
+  const title = $("#feedTitle");
+  if (S.view === "employers"){
+    title.textContent = "Top Employers";
+    const map = {};
+    S.jobs.filter(j => j.status === "Open").forEach(j => { (map[j.employer_id] ||= {name:j.company_name, logo:j.company_logo, ok:j.employer_verified, n:0}).n++; });
+    const top = Object.entries(map).sort((a,b) => b[1].n - a[1].n).slice(0,20);
+    el.innerHTML = top.length ? top.map(([id,c]) => `<button class="card flex justify-between items-center gap-3 text-left cursor-pointer" style="color:var(--text)" data-act="company" data-id="${id}">
+      ${logoBox(c.logo)}<b class="wrap flex-1">${esc(c.name)}${tick(c.ok)}</b><span class="tag shrink-0">${c.n} open ${c.n === 1 ? "job" : "jobs"}</span></button>`).join("") : empty("No employers are hiring yet.");
+    return;
+  }
+  const co = S.company && S.companies.find(c => c.id === S.company);
+  title.textContent = co ? "Jobs at " + co.company_name : S.view === "intern" ? "Internships" : S.view === "saved" ? "Saved Jobs" : S.q ? "Search results" : "Latest jobs";
+  const list = filteredJobs();
+  const jobs = list.slice(0,S.shown).map(jobCard).join("") + moreButton(list.length);
+  if (S.q && S.view === "all" && !S.company){
+    const found = foundCompanies();
+    el.innerHTML = list.length || found.length
+      ? (found.length ? `<h3 class="text-sm font-bold">Companies (${found.length})</h3>${found.slice(0,10).map(companyCard).join("")}` : "") +
+        (list.length ? `<h3 class="text-sm font-bold mt-2">Jobs (${list.length})</h3>${jobs}` : empty("No jobs from this search yet."))
+      : empty("Nothing matches your search.");
+    return;
+  }
+  el.innerHTML = list.length ? jobs : empty(S.view === "saved" ? "No saved jobs yet. Tap the bookmark on a job to save it." : co ? "This company has no jobs posted yet." : "No jobs match your search.");
+}
+const moreButton = total => total > S.shown ? `<button class="btn btn-ghost" data-act="more">Show more (${total - S.shown})</button>` : "";
+
+function drawBadge(){ const b = $("#badge"); if (!b) return; const n = unread().length; b.textContent = n > 99 ? "99+" : n; b.hidden = !n; }
+
+function openSheet(html){
+  $("#sheet").innerHTML = `<div class="overlay" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true">${html}
+    <button class="btn btn-ghost w-full mt-3" data-act="closeSheet">Close</button></div></div>`;
+}
+function closeSheet(){ $("#sheet").innerHTML = ""; }
+
+let townTarget = null;
+function pickTown(el){
+  townTarget = el;
+  openSheet(`<div class="picktop"><h2 class="text-xl font-bold mb-2">Choose a town</h2>
+      <input class="input" type="search" placeholder="Type a town or province..." aria-label="Search towns" data-input="townq"></div>
+    ${el.dataset.mode === "filter" ? `<button class="pick" data-act="chooseTown" data-id="All">All towns</button>` : ""}
+    <div id="townList" style="min-height:55dvh"></div>`);
+  drawTowns("");
+}
+function drawTowns(q){
+  q = q.trim().toLowerCase();
+  $("#townList").innerHTML = Object.entries(PROVINCES).map(([province, list]) => {
+    const towns = list.split(",").sort().filter(t => t.toLowerCase().includes(q) || province.toLowerCase().includes(q));
+    return towns.length ? `<h3 class="text-xs font-bold uppercase mt-3" style="color:var(--mute)">${province} Province</h3>` +
+      towns.map(t => `<button class="pick" data-act="chooseTown" data-id="${esc(t)}">${esc(t)}</button>`).join("") : "";
+  }).join("") || `<p class="text-sm py-4" style="color:var(--mute)">No town matches. Check the spelling.</p>`;
+}
+function chooseTown(town){
+  closeSheet();
+  if (townTarget.dataset.mode === "filter"){
+    S.town = town; S.shown = 30; townTarget.textContent = town === "All" ? "All towns" : town; drawFeed();
+  } else { townTarget.previousElementSibling.value = town; townTarget.textContent = town; }
+}
+
+function details(id){
+  const j = S.jobs.find(x => x.id === id); if (!j) return;
+  api.viewJob(id).catch(() => {});
+  const can = j.status === "Open" && !S.apps.some(a => a.job_id === id);
+  openSheet(`
+    <div class="mb-2">${logoBox(j.company_logo)}</div>
+    <h2 class="text-xl font-bold wrap">${esc(j.job_title)}</h2>
+    <p class="text-sm wrap" style="color:var(--mute)">${esc(j.company_name)}${tick(j.employer_verified)} · ${esc(j.town)} · Posted ${day(j.created_at)}</p>
+    <p class="text-lg font-extrabold mt-2" style="color:var(--paper)">${money(j.salary_zmw)}</p>
+    ${j.pay_after ? `<p class="text-sm wrap">Pay duration: <b>${esc(j.pay_after)}</b></p>` : ""}
+    <p class="text-sm mt-3 whitespace-pre-line wrap">${esc(j.description)}</p>
+    <p class="text-xs mt-3 mb-3" style="color:var(--mute)">${j.current_applications} / ${j.max_applications} applicants</p>
+    ${can ? `<label class="field"><span>Cover note (optional)</span><textarea class="input" id="note" rows="3" maxlength="1000" placeholder="Why are you a good fit?"></textarea></label>` : ""}
+    <div class="flex">${applyButton(j)}</div>`);
+}
+
+function notifications(){
+  const item = (act, id, html) => `<button class="card mb-2 text-sm wrap w-full text-left cursor-pointer" style="color:var(--text)" data-act="${act}" data-id="${id}">${html}</button>`;
+  let html;
+  if (S.user.role === "employer"){
+    html = S.apps.slice(0,30).map(a => item("viewApplicants", a.job_id,
+      `${Date.parse(a.created_at) > since() ? '<span class="tag kiwi">New</span> ' : ""}<b>${esc(a.full_name)}</b> applied for ${esc(a.job_title)} · ${day(a.created_at)}`)).join("")
+      || empty("No applications yet.");
+  } else {
+    const replies = S.apps.filter(a => a.status !== "Pending").map(a => `<div class="card mb-2 text-sm wrap">Your application for <b>${esc(a.jobs?.job_title)}</b> at ${esc(a.jobs?.company_name)} is now <span class="tag s-${a.status}">${LABEL(a.status)}</span>${whatsappBlock(a)}</div>`).join("");
+    const jobs = S.jobs.filter(j => j.status === "Open" && Date.parse(j.created_at) > Date.parse(S.user.profile.created_at) - 30*864e5).slice(0,15).map(j => item("details", j.id,
+      `${Date.parse(j.created_at) > since() ? '<span class="tag kiwi">New</span> ' : ""}New job: <b>${esc(j.job_title)}</b> at ${esc(j.company_name)}, ${esc(j.town)}`)).join("");
+    html = replies + jobs || empty("Nothing yet. New jobs and employer replies appear here.");
+  }
+  openSheet(`<h2 class="text-xl font-bold mb-3">Notifications</h2>${html}`);
+  if (S.user.role === "seeker") store.set(seenKey(), Object.fromEntries(S.apps.map(a => [a.id, a.status])));
+  store.set(sinceKey(), newest(S.user.role === "seeker" ? S.jobs : S.apps));
+  drawBadge();
+}
+
+/* shown only when the business has accepted this application */
+function whatsappBlock(a){
+  const number = S.contacts[a.id];
+  if (a.status !== "Interview") return "";
+  if (!number) return `<p class="text-xs mt-2" style="color:var(--mute)">The company has not added a WhatsApp number yet.</p>`;
+  const text = `Hello, I am ${S.user.profile.full_name}. My application for ${a.jobs?.job_title} on NX Careers was accepted.`;
+  return `<a class="btn kiwi w-full mt-3" href="${esc(waLink(number, text))}" target="_blank" rel="noopener">Interview on WhatsApp</a>
+    <p class="text-xs mt-2" style="color:var(--mute)">${a.jobs?.employer_verified ? "" : "This company is not yet verified. "}Never pay money to get a job.</p>`;
+}
+
+function myApps(){
+  setScreen(`<h1 class="text-2xl font-bold mb-4">My Applications</h1><div data-list class="grid gap-3">${loading}</div>`, true);
+}
+function drawMyApps(){
+  $("[data-list]").innerHTML = S.apps.length ? S.apps.map(a => `
+    <article class="card">
+      <div class="flex justify-between items-start gap-2">
+        <div class="min-w-0"><h3 class="font-bold wrap">${esc(a.jobs?.job_title)}</h3>
+          <p class="text-sm wrap" style="color:var(--mute)">${esc(a.jobs?.company_name)} · ${esc(a.jobs?.town)}</p></div>
+        <span class="tag s-${a.status} shrink-0">${LABEL(a.status)}</span>
+      </div>
+      <p class="text-xs mt-2" style="color:var(--mute)">Applied ${day(a.created_at)}</p>
+      ${whatsappBlock(a)}
+    </article>`).join("") : empty("You have not applied for any jobs yet.");
+}
+
+function tips(){
+  const T = [
+    ["Your CV",["Keep it to 2 pages. Put your phone number, email and town at the top.","Start with your most recent job. Say what you achieved, with numbers where you can.","List your Grade 12, college, university or TEVETA qualifications with the year completed.","Only send your NRC number or certificate copies when a genuine employer needs them."]],
+    ["Papers to have ready",["Certified copies of your certificates.","If a role asks for it, check whether your qualification needs ZAQA verification.","Professional registration where required, for example ZICA for accountants, EIZ for engineers or HPCZ for many health professions.","Drivers: keep your driving licence and any public service permit up to date."]],
+    ["Interviews",["Learn what the company does before you go.","Plan your transport and aim to arrive 15 minutes early, allowing for traffic.","Dress neatly. Greet everyone politely, including reception and security.","Prepare 3 short stories: a problem you solved, a time you worked in a team, a mistake you learned from."]],
+    ["Job hunting",["Apply early. Jobs here close once they reach their applicant limit.","Tailor your cover note to each job.","Tell family, church, former workmates and lecturers what work you want.","Keep your phone charged and answer unknown numbers politely."]],
+    ["Avoid job scams",["Never pay money to get a job, an interview, a medical or a uniform before you are hired.","Be wary of offers with very high pay and no interview.","You can check that a company is registered with PACRA.","Meet only at genuine business premises, and tell someone where you are going."]]
+  ];
+  setScreen(`<h1 class="text-2xl font-bold mb-4">Career Tips</h1><div class="grid gap-3">${T.map(([t,l],i) => `
+    <details class="card" ${i ? "" : "open"}><summary class="font-bold cursor-pointer" style="color:var(--paper)">${t}</summary>
+    <ul class="mt-3 pl-5 list-disc text-sm leading-relaxed">${l.map(x => `<li class="mb-2">${x}</li>`).join("")}</ul></details>`).join("")}</div>`, true);
+}
+
+/* ---------- settings / company profile ---------- */
+function settings(){
+  const u = S.user, seeker = u.role === "seeker";
+  setScreen(`
+    <h1 class="text-2xl font-bold mb-4">${seeker ? "Settings" : "Company Profile"}</h1>
+    ${seeker ? "" : `<div class="card mb-3 flex gap-3 items-center">${logoBox(u.profile.logo_url)}<div class="min-w-0"><b class="wrap">${esc(u.profile.company_name)}${tick(u.profile.verified)}</b>
+        <p class="text-xs" style="color:var(--mute)">${u.profile.verified ? "Approved by admin" : "Waiting for admin approval"}</p></div></div>`}
+    <div class="card" data-enter="saveProfile">
+      <label class="field"><span>Email (cannot be changed)</span><input class="input" value="${esc(u.email)}" disabled></label>
+      ${seeker ? seekerFields(u.profile) : employerFields(u.profile)}
+      <div class="err" hidden></div>
+      <button class="btn btn-paper w-full" data-act="saveProfile">Save changes</button>
+    </div>
+    <button class="btn btn-ghost w-full mt-4" data-act="logout">Log out</button>
+    <button class="link w-full mt-2" data-act="privacy">Privacy Notice</button>
+    ${demo ? `<button class="link w-full mt-2" data-act="resetDemo">Reset demo data</button>` : ""}`, true);
+}
+async function saveProfile(box){
+  const {data, error} = readProfile(S.user.role, formData(box));
+  if (error) return showError(box, error);
+  const taken = await api.exists(S.user.email, data.phone_number || data.phone, S.user.id);
+  if (taken.phone_taken) return showError(box, "This phone number is already registered.");
+  S.user = await api.updateProfile(S.user, data);
+  const file = $("[name=logo]", box)?.files[0];
+  if (file) S.user = await api.uploadLogo(S.user, await shrink(file, 400));
+  settings();
+  toast("Profile saved");
+}
+
+/* ---------- employer ---------- */
+function dash(){
+  setScreen(`
+    <div class="flex gap-3 items-center mb-1">${logoBox(S.user.profile.logo_url)}<h1 class="text-xl font-bold wrap min-w-0 flex-1">${esc(S.user.profile.company_name)}${tick(S.user.profile.verified)}</h1>${bellButton()}</div>
+    ${S.user.profile.whatsapp ? "" : `<div class="warn">Add your business WhatsApp number so you can accept applicants. <button class="link" data-act="tab" data-id="company">Add it</button></div>`}
+    <p class="text-sm mb-4" style="color:var(--mute)">Hello, ${esc(S.user.profile.contact_person)}</p>
+    ${S.user.profile.verified ? "" : `<div class="warn">Waiting for admin approval. Once approved you get a blue tick and can see the phone numbers of people you shortlist or accept.</div>`}
+    <div data-list class="grid gap-3">${loading}</div>`, true);
+}
+function drawDash(){
+  const mine = S.jobs.filter(j => j.employer_id === S.user.id);
+  const stat = (n,l) => `<div class="card text-center" style="padding:.75rem .25rem"><div class="text-2xl font-extrabold" style="color:var(--paper)">${n}</div><div class="text-xs" style="color:var(--mute)">${l}</div></div>`;
+  $("[data-list]").innerHTML = `
+    <div class="grid grid-cols-4 gap-2">
+      ${stat(mine.filter(j => j.status === "Open").length, "Open jobs")}
+      ${stat(mine.reduce((n,j) => n + (j.views || 0), 0), "Views")}
+      ${stat(S.apps.length, "Applicants")}
+      ${stat(S.apps.filter(a => a.status === "Shortlisted").length, "Shortlisted")}
+    </div>
+    <button class="btn btn-paper" data-act="tab" data-id="post">Post a Job</button>
+    <h2 class="font-bold mt-2">Your jobs</h2>
+    ${mine.length ? mine.map(j => {
+      const full = j.current_applications >= j.max_applications;
+      return `<article class="card">
+        <div class="flex justify-between gap-2"><h3 class="font-bold wrap min-w-0">${esc(j.job_title)}</h3><span class="tag s-${j.status} shrink-0 self-start">${j.status}</span></div>
+        <p class="text-sm" style="color:var(--mute)">${esc(j.town)} · ${money(j.salary_zmw)} · ${esc(j.category)}${j.pay_after ? " · Pay duration: " + esc(j.pay_after) : ""}</p>
+        <div class="mt-3 h-2 rounded-full" style="background:var(--line)"><div class="h-2 rounded-full" style="background:var(--paper);width:${Math.min(100, j.current_applications / j.max_applications * 100)}%"></div></div>
+        <p class="text-xs mt-1" style="color:var(--mute)">${j.current_applications} / ${j.max_applications} applicants · <b>${j.views || 0} ${j.views === 1 ? "view" : "views"}</b></p>
+        <div class="flex gap-2 mt-3">
+          <button class="btn btn-paper flex-1" data-act="viewApplicants" data-id="${j.id}">View applicants</button>
+          <button class="btn btn-ghost" data-act="toggleJob" data-id="${j.id}" ${full ? "disabled" : ""}>${full ? "Full" : j.status === "Open" ? "Close" : "Reopen"}</button>
+        </div>
+      </article>`; }).join("") : empty("You have not posted any jobs yet.")}`;
+}
+
+function postJob(){
+  const p = S.user.profile;
+  setScreen(`
+    <h1 class="text-2xl font-bold mb-4">Post a Job</h1>
+    ${p.hiring_category === "Both" ? `<div class="board" id="board"><p class="font-bold mb-3">Proceed as White Collar or General job?</p>
+      <div class="grid grid-cols-2 gap-2"><button class="btn btn-paper" data-act="postAs" data-id="White Collar">White Collar</button>
+      <button class="btn btn-paper" data-act="postAs" data-id="General Workers">General job</button></div></div>` : ""}
+    <div class="card" data-enter="publish" id="jobForm" ${p.hiring_category === "Both" ? "hidden" : ""}>
+      ${p.hiring_category === "Both"
+        ? `<input type="hidden" name="category"><p class="text-sm mb-3">Posting as <b id="postingAs"></b> <button class="link" data-act="changeAs">Change</button></p>`
+        : `<label class="field"><span>Category</span><select class="input" name="category">${options(["White Collar","General Workers"], p.hiring_category)}</select></label>`}
+      ${input("job_title","Job title",'maxlength="120"')}
+      ${townSelect(p.town)}
+      ${input("salary_zmw","Salary (ZMW)",'type="number" min="1" step="any" inputmode="decimal" placeholder="e.g. 6500"')}
+      ${input("pay_after","How long before pay (type it)",'maxlength="40" placeholder="e.g. 2 weeks"')}
+      <label class="field"><span>Job description</span><textarea class="input" name="description" rows="5" maxlength="4000" placeholder="Duties, requirements and how you will contact people"></textarea></label>
+      ${input("max_applications","Max applications limit (100 to 180)",'type="number" min="100" max="180" step="1" inputmode="numeric" placeholder="e.g. 120" data-input="limit"')}
+      <p id="limitHint" class="text-xs -mt-2 mb-3" style="color:var(--mute)">The job closes automatically when it reaches this number.</p>
+      <div class="err" hidden></div>
+      <button class="btn btn-paper w-full" data-act="publish">Publish job</button>
+    </div>`, true);
+}
+const validLimit = v => /^\d+$/.test(v) && +v >= 100 && +v <= 180;
+async function publish(box){
+  const f = formData(box);
+  if (f.job_title.length < 3) return showError(box, "Enter a job title.");
+  if (!f.town) return showError(box, "Choose a town.");
+  if (!(+f.salary_zmw > 0) || +f.salary_zmw >= 1e9) return showError(box, "Enter a valid salary in Kwacha.");
+  if (!f.pay_after) return showError(box, "Type how long before pay, for example 2 weeks.");
+  if (f.description.length < 10) return showError(box, "Describe the job in at least 10 characters.");
+  if (!validLimit(f.max_applications)) return showError(box, "Application limit must be a whole number from 100 to 180.");
+  await api.postJob(S.user, { job_title:f.job_title, category:f.category, town:f.town, salary_zmw:+f.salary_zmw, pay_after:f.pay_after, description:f.description, max_applications:+f.max_applications });
+  toast("Job published");
+  go("dash");
+}
+
+function applicants(){
+  setScreen(`
+    <h1 class="text-2xl font-bold mb-3">Applicants</h1>
+    <select class="input mb-3" id="jobFilter" data-change="jobFilter" aria-label="Filter by job"></select>
+    <div class="flex gap-2 mb-4 overflow-x-auto">${["All",...STATUSES].map(s => `<button class="chip ${S.statusFilter === s ? "on" : ""}" data-act="statusFilter" data-id="${s}">${LABEL(s)}</button>`).join("")}</div>
+    <div data-list class="grid gap-3">${loading}</div>`, true);
+}
+function drawApplicants(){
+  const mine = S.jobs.filter(j => j.employer_id === S.user.id);
+  $("#jobFilter").innerHTML = `<option value="All">All my jobs</option>` + mine.map(j => `<option value="${j.id}" ${S.jobFilter === j.id ? "selected" : ""}>${esc(j.job_title)} (${esc(j.town)})</option>`).join("");
+  const list = S.apps.filter(a => (S.jobFilter === "All" || a.job_id === S.jobFilter) && (S.statusFilter === "All" || a.status === S.statusFilter));
+  $("[data-list]").innerHTML = list.length ? list.slice(0,S.shown).map(a => {
+    const btn = (s,l) => `<button class="btn ${a.status === s ? "btn-paper" : "btn-ghost"}" style="padding:.5rem" data-act="setStatus" data-id="${a.id}" data-status="${s}" aria-pressed="${a.status === s}">${l}</button>`;
+    return `<article class="card">
+      <div class="flex justify-between items-start gap-2">
+        <div class="min-w-0"><h3 class="font-bold wrap">${esc(a.full_name)}</h3>
+          <p class="text-xs wrap" style="color:var(--mute)">For ${esc(a.job_title)} · ${day(a.created_at)}</p></div>
+        <span class="tag s-${a.status} shrink-0">${LABEL(a.status)}</span>
+      </div>
+      <dl class="text-sm mt-2 wrap">
+        <div>Date of birth: <b>${dob(a.date_of_birth)}</b></div>
+        <div>Location: <b>${esc(a.town)}</b></div>
+        ${a.category === "White Collar" ? `<div>Field: <b>${esc(a.sector)}</b></div><div>Qualifications: <b>${esc(a.qualification)}</b></div><div>Experience: <b>${a.experience_years} years</b></div>` : ""}
+      </dl>
+      ${a.phone ? `<p class="mt-2"><a href="tel:${esc(a.phone)}" class="btn btn-ghost w-full">Call ${esc(a.phone)}</a></p>`
+        : `<p class="text-xs mt-2" style="color:var(--mute)">${S.user.profile.verified ? "Shortlist or accept to see their phone number." : "Phone numbers need admin approval of your company."}</p>`}
+      ${a.cover_note ? `<p class="text-sm mt-2 italic wrap whitespace-pre-line" style="color:var(--mute)">“${esc(a.cover_note)}”</p>` : ""}
+      <div class="grid grid-cols-3 gap-2 mt-3">${btn("Shortlisted","Shortlist")}${btn("Interview","Accept")}${btn("Declined","Decline")}</div>
+      <p class="text-xs mt-2" style="color:var(--mute)">${a.status === "Interview" ? "They can now message your business WhatsApp." : "Accept shares your business WhatsApp with this person."}</p>
+    </article>`; }).join("") + moreButton(list.length) : empty("No applicants here yet.");
+}
+
+/* ---------- events ---------- */
+async function applyTo(id){
+  const note = $("#note")?.value.trim() || "";
+  try { await api.viewJob(id).catch(() => {}); await api.apply(S.user, id, note); toast("Application sent"); closeSheet(); }
+  catch(e){ toast(friendly(e), true); closeSheet(); }
+  if (await load()) refreshLists();
+}
+
+const ACT = {
+  welcome: id => welcome(id),
+  signup: id => signupScreen(id),
+  register: (id, el) => register(id, el.closest("[data-enter]")),
+  async login(_, el){
+    const box = el.closest("[data-enter]"), f = formData(box);
+    if (!f.email || !f.password) return showError(box, "Enter your email and password.");
+    try { enter(await api.logIn(f.email.toLowerCase(), f.password)); }
+    catch(e){ if (/invalid login/i.test(e.message)) $('[data-act="forgot"]', box).hidden = false; throw e; }
+  },
+  async forgot(_, el){
+    const box = el.closest("[data-enter]"), email = formData(box).email.toLowerCase();
+    if (!email) return showError(box, "Type your email first.");
+    await forgot(email);
+  },
+  async resend(){ await forgot(reset.email); toast("New code sent"); },
+  doReset: (_, el) => doReset(el.closest("[data-enter]")),
+  async cancelReset(){ if (reset.verified) await api.logOut(); welcome("login"); },
+  privacy: () => privacy(),
+  eye(_, el){
+    const field = el.previousElementSibling, show = field.type === "password";
+    field.type = show ? "text" : "password";
+    el.innerHTML = icon(show ? "eyeoff" : "eye");
+    el.setAttribute("aria-label", show ? "Hide password" : "Show password"); el.setAttribute("aria-pressed", show);
+  },
+  pickTown: (_, el) => pickTown(el),
+  chooseTown: id => chooseTown(id),
+  hire(id, el){
+    el.closest(".field").querySelector("input[name=hiring_category]").value = id;
+    $$('[data-act="hire"]', el.parentElement).forEach(b => {
+      const on = b === el;
+      b.textContent = (on ? "✓ " : "") + b.dataset.id; b.setAttribute("aria-pressed", on);
+      if (b.dataset.id !== "Both"){ b.classList.toggle("btn-paper", on); b.classList.toggle("btn-ghost", !on); }
+    });
+  },
+  postAs(id){ $("#jobForm [name=category]").value = id; $("#postingAs").textContent = id === "General Workers" ? "General job" : id; $("#board").hidden = true; $("#jobForm").hidden = false; },
+  changeAs(){ $("#board").hidden = false; $("#jobForm").hidden = true; },
+  async verify(id){ const e = adminRows.employers.find(x => x.id === id); await api.verifyEmployer(id, !e.verified); adminRows = await api.adminData(); drawAdmin(); },
+  async try(email){ if (!(await api.exists(email,"")).email_taken && !email.includes("admin")) api.reset(); enter(await api.logIn(email, "demo1234")); },
+  async logout(){ await api.logOut(); S.user = null; welcome("login"); },
+  resetDemo(){ api.reset(); S.user = null; welcome(); toast("Demo data reset"); },
+  tab: id => { S.shown = 30; if (id === "applicants") S.jobFilter = "All"; return go(id); },
+  cat(id, el){ S.cat = id; S.shown = 30; $$('[data-act="cat"]').forEach(b => b.classList.toggle("on", b === el)); drawFeed(); },
+  view(id){ Object.assign(S, {view:id, company:"", shown:30});
+    if (id === "all"){ Object.assign(S, {q:"", cat:"All", town:"All"}); home(); drawBadge(); }
+    drawFeed(); $("#feedTitle").scrollIntoView({behavior:"smooth", block:"start"}); },
+  company(id){ Object.assign(S, {view:"all", company:id, shown:30, q:"", cat:"All", town:"All"}); home(); drawFeed(); drawBadge(); $("#feedTitle").scrollIntoView({block:"start"}); },
+  more(){ S.shown += 30; refreshLists(); },
+  details: id => details(id),
+  apply: id => applyTo(id),
+  save(id){ const s = saved(); store.set(savedKey(), s.includes(id) ? s.filter(x => x !== id) : [...s, id]); drawFeed(); },
+  bell: () => notifications(),
+  closeSheet: () => closeSheet(),
+  saveProfile: (_, el) => saveProfile(el.closest("[data-enter]")),
+  publish: (_, el) => publish(el.closest("[data-enter]")),
+  viewApplicants(id){ S.jobFilter = id; S.statusFilter = "All"; S.shown = 30; return go("applicants"); },
+  async toggleJob(id){ const j = S.jobs.find(x => x.id === id); await api.setJobStatus(id, j.status === "Open" ? "Closed" : "Open"); if (await load()) refreshLists(); },
+  statusFilter(id, el){ S.statusFilter = id; S.shown = 30; $$('[data-act="statusFilter"]').forEach(b => b.classList.toggle("on", b === el)); drawApplicants(); },
+  async setStatus(id, el){
+    const status = el.dataset.status;
+    if (status === "Interview" && !S.user.profile.whatsapp){ await go("company"); return toast("Add your business WhatsApp number first.", true); }
+    await api.setApplicationStatus(id, status);
+    if (await load()) drawApplicants(); toast("Marked as " + LABEL(status));
+  }
+};
+
+const busy = new Set();
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  const act = el.dataset.act;
+  if (act === "privacy" || act === "eye") e.preventDefault();
+  if (act === "closeSheet" && el.classList.contains("overlay") && e.target !== el) return;
+  const key = act + (el.dataset.id || "");
+  if (busy.has(key)) return;                       // stops double taps
+  busy.add(key); el.setAttribute("aria-busy","true"); el.style.opacity = ".6";
+  try { await ACT[act](el.dataset.id, el); }
+  catch(err){
+    const box = el.closest("[data-enter]");
+    box && $(".err", box) ? showError(box, friendly(err)) : toast(friendly(err), true);
+  }
+  finally { busy.delete(key); el.removeAttribute("aria-busy"); el.style.opacity = ""; }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeSheet();
+  if (e.key !== "Enter" || !e.target.matches("input")) return;
+  const box = e.target.closest("[data-enter]");
+  if (box) $(`[data-act="${box.dataset.enter}"]`, box)?.click();
+});
+document.addEventListener("input", e => {
+  const k = e.target.dataset.input;
+  if (k === "q"){ S.q = e.target.value.trim(); S.shown = 30; if (S.q){ S.view = "all"; S.company = ""; } drawFeed(); }
+  if (k === "townq") drawTowns(e.target.value);
+  if (k === "limit"){
+    const v = e.target.value, h = $("#limitHint"), bad = v !== "" && !validLimit(v);
+    h.textContent = bad ? "Enter a whole number from 100 to 180." : "The job closes automatically when it reaches this number.";
+    h.style.color = bad ? "#fca5a5" : "var(--mute)";
+  }
+});
+document.addEventListener("change", e => {
+  const k = e.target.dataset.change;
+  if (k === "category") $$("[data-group]", e.target.closest("[data-enter]")).forEach(g => g.hidden = g.dataset.group !== e.target.value);
+  if (k === "jobFilter"){ S.jobFilter = e.target.value; S.shown = 30; drawApplicants(); }
+});
+
+/* check for new jobs, replies and applications while the app is open */
+async function autoRefresh(){
+  if (!S.user || S.user.role === "admin" || document.hidden || $("#sheet").innerHTML) return;
+  try {
+    const before = unread().length;
+    if (!await load()) return;
+    refreshLists();
+    if (unread().length > before) toast("🔔 You have a new notification");
+  } catch(e){}
+}
+setInterval(autoRefresh, 30000);
+document.addEventListener("visibilitychange", autoRefresh);
+
+/* ---------- start ---------- */
+(async function start(){
+  const stop = msg => setScreen(`<div class="err mt-8">${msg}</div><button class="btn btn-paper w-full" onclick="location.reload()">Try again</button>`);
+  if (keysSet){
+    if (isSecretKey(SUPABASE_ANON_KEY.trim())) return stop("You pasted a SECRET key. Remove it from this file, delete or rotate it in Supabase, and use the Publishable key instead.");
+    if (!window.supabase) return stop("Could not load the Supabase library. Check your internet connection.");
+    try { api = supabaseBackend(); } catch(e){ return stop("SUPABASE_URL is not a valid address. It should look like https://abcd.supabase.co"); }
+  } else { demo = true; api = demoBackend(); }
+
+  api.onSignOut(() => { if (S.user){ S.user = null; welcome("login"); } });
+  try { const user = await api.me(); recoveryLink && user ? resetScreen(true) : user ? enter(user) : welcome(); }
+  catch(e){ welcome("login"); toast(friendly(e), true); }
+})();
+</script>
+</body>
+</html>
