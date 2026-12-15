@@ -1230,7 +1230,7 @@ document.addEventListener("visibilitychange", autoRefresh);
   if (keysSet){
     if (isSecretKey(SUPABASE_ANON_KEY.trim())) return stop("You pasted a SECRET key. Remove it from this file, delete or rotate it in Supabase, and use the Publishable key instead.");
     if (!window.supabase) return stop("Could not load the Supabase library. Check your internet connection.");
-    try { api = supabaseBackend(); } catch(e){ return stop("SUPABASE_URL is not a valid address. It should look like https://abcd.supabase.co"); }
+    try { api = supabaseBackend(); } catch(e){ return stop("SUPABASE_URL is not a valid address. It should look like https://ecwwpxfouimkozkjvvqs.supabase.co"); }
   } else { demo = true; api = demoBackend(); }
 
   api.onSignOut(() => { if (S.user){ S.user = null; welcome("login"); } });
