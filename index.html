@@ -129,7 +129,7 @@ const cleanPhone = p => String(p || "").replace(/[\s-]/g, "");
 
 function phoneError(raw){
   const p = cleanPhone(raw);
-  if (!/^\d{10}$/.test(p)) return "Phone number must be exactly 10 digits, for example 097 followed by 7 digits.";
+  if (!/^\d{10}$/.test(p)) return "Phone number must be exactly 10 digits, for example 0977654321.";
   if (!/^0(97|77|57|96|76|56|95|75|55)/.test(p)) return "Start with a Zambian mobile prefix: 097, 077, 057, 096, 076, 056, 095, 075 or 055.";
   const r = p.slice(3);
   if (/(\d)\1{5}/.test(r) || /^(\d{2})\1\1/.test(r) || "01234567890123456".includes(r) || "98765432109876543".includes(r))
