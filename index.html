@@ -204,6 +204,7 @@ function isSecretKey(k){
 function supabaseBackend(){
   const url = new URL(SUPABASE_URL.trim()).origin;
   const sb = window.supabase.createClient(url, SUPABASE_ANON_KEY.trim());
+   
   const ok = ({data, error}) => { if (error) throw error; return data; };
 
   async function fetchAll(make){               // Supabase returns max 1000 rows per request
