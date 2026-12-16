@@ -192,7 +192,7 @@ function friendly(e){
    BACKENDS: both expose the same functions
    ===================================================================== */
 const recoveryLink = /type=recovery/.test(location.hash);
-const keysSet = !/YOUR_/.teest(SUPABASE_URL +SUPABASE_ANON_KEY) && SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim();
+const keysSet = !/YOUR_/.test(SUPABASE_URL +SUPABASE_ANON_KEY) && SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim();
 
 function isSecretKey(k){
   if (k.startsWith("sb_secret_")) return true;
@@ -204,7 +204,6 @@ function isSecretKey(k){
 function supabaseBackend(){
   const url = new URL(SUPABASE_URL.trim()).origin;
   const sb = window.supabase.createClient(url, SUPABASE_ANON_KEY.trim());
-.trim());
   const ok = ({data, error}) => { if (error) throw error; return data; };
 
   async function fetchAll(make){               // Supabase returns max 1000 rows per request
