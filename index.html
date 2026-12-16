@@ -14,8 +14,7 @@
    NEVER paste a secret or service_role key in this file.
    ===================================================================== */
 const SUPABASE_URL      = "https://ecwwpxfouimkozkjvvqs.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_--2IsF5woAW5YDD5JUgqMg_VETJrDBb
-";
+const SUPABASE_ANON_KEY = "sb_publishable_--2IsF5woAW5YDD5JUgqMg_VETJrDBb";
 
 /* The email people can write to about their data (shown in the Privacy Notice) */
 const PRIVACY_CONTACT   = "giftngosa65@gmail.com";
@@ -193,9 +192,7 @@ function friendly(e){
    BACKENDS: both expose the same functions
    ===================================================================== */
 const recoveryLink = /type=recovery/.test(location.hash);
-const keysSet = !/YOUR_/.test(https://ecwwpxfouimkozkjvvqs.supabase.co + sb_publishable_--2IsF5woAW5YDD5JUgqMg_VETJrDBb
-) && https://ecwwpxfouimkozkjvvqs.supabase.co.trim() && sb_publishable_--2IsF5woAW5YDD5JUgqMg_VETJrDBb
-.trim();
+const keysSet = !/YOUR_/.teest(SUPABASE_URL +SUPABASE_ANON_KEY) && SUPABASE_URL.trim() && SUPABASE_ANON_KEY.trim();
 
 function isSecretKey(k){
   if (k.startsWith("sb_secret_")) return true;
@@ -205,8 +202,8 @@ function isSecretKey(k){
 
 /* ---------- Supabase ---------- */
 function supabaseBackend(){
-  const url = new URL(https://ecwwpxfouimkozkjvvqs.supabase.co.trim()).origin;
-  const sb = window.supabase.createClient(url, sb_publishable_--2IsF5woAW5YDD5JUgqMg_VETJrDBb
+  const url = new URL(SUPABASE_URL.trim()).origin;
+  const sb = window.supabase.createClient(url, SUPABASE_ANON_KEY.trim());
 .trim());
   const ok = ({data, error}) => { if (error) throw error; return data; };
 
@@ -677,7 +674,7 @@ async function doReset(box){
 
 /* ---------- privacy notice ---------- */
 function privacy(){
-  const contact = giftngosa65@gmail.com.includes("@") ? esc(0571363445) : "the NX Careers team";
+  const contact = PRIVACY_CONTACT.includes("@") ? esc(PRIVACY_CONTACT) : "the NX Careers team";
   const part = (t, items) => `<h3 class="font-bold mt-4 mb-1">${t}</h3><ul class="list-disc pl-5 text-sm">${items.map(i => `<li class="mb-1">${i}</li>`).join("")}</ul>`;
   openSheet(`<h2 class="text-xl font-bold">Privacy Notice</h2>` +
     part("What we collect", [
